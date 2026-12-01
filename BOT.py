@@ -62,7 +62,7 @@ async def get_username(update: Update, context: ContextTypes.DEFAULT_TYPE):
     report = (
         f"📩 Новая заявка\n\n"
         f"👤 Имя: {name}\n"
-        f"🎂 Возраст: {age}\n"
+        f"🗓 Возраст: {age}\n"
         f"📝 Запрос: {user_request}\n"
         f"🔗 Ник в Telegram: @{username}"
     )
