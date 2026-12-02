@@ -16,17 +16,20 @@ logging.basicConfig(
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
 MY_CHAT_ID = int(os.environ.get("MY_CHAT_ID"))
 
-# --- Flask для health-check ---
-web_app = Flask(__name__)
+app = Flask(__name__)
 
-@web_app.route('/')
-@web_app.route('/health')
+# Этот маршрут будет отвечать на запросы "пингеров"
+@app.route('/')
 def health_check():
-    return "Bot is running", 200
+    return "OK", 200
 
-def run_web_server():
-    port = int(os.environ.get("PORT", 5000))
-    web_app.run(host='0.0.0.0', port=port)
+def run_health_server():
+    # Render передает порт через переменную окружения PORT
+    port = int(os.environ.get("PORT", 8080))
+    app.run(host='0.0.0.0', port=port)
+
+# Запускаем веб-сервер в фоновом потоке, чтобы он не мешал боту
+threading.Thread(target=run_health_server, daemon=True).start()
 
 # --- Логика бота ---
 ASK_NAME, ASK_AGE, ASK_REQUEST, ASK_USERNAME = range(4)
