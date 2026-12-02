@@ -28,9 +28,6 @@ def run_health_server():
     port = int(os.environ.get("PORT", 8080))
     app.run(host='0.0.0.0', port=port)
 
-# Запускаем веб-сервер в фоновом потоке, чтобы он не мешал боту
-threading.Thread(target=run_health_server, daemon=True).start()
-
 # --- Логика бота ---
 ASK_NAME, ASK_AGE, ASK_REQUEST, ASK_USERNAME = range(4)
 
@@ -82,13 +79,13 @@ def main():
     if not BOT_TOKEN or not MY_CHAT_ID:
         raise ValueError("Не заданы переменные окружения BOT_TOKEN или MY_CHAT_ID")
 
-    # Flask в фоновом потоке
-    threading.Thread(target=run_web_server, daemon=True).start()
+    # Flask в фоновом потоке (исправлено имя функции!)
+    threading.Thread(target=run_health_server, daemon=True).start()
     logging.info("Flask health-check запущен.")
 
-    app = Application.builder().token(BOT_TOKEN).build()
+    # ВАЖНО: переименовываем переменную app в bot_app, чтобы она не конфликтовала с Flask app!
+    bot_app = Application.builder().token(BOT_TOKEN).build()
 
-    # --- ВОТ ЭТОТ БЛОК БЫЛ ПОТЕРЯН ---
     conv_handler = ConversationHandler(
         entry_points=[CommandHandler("start", start)],
         states={
@@ -100,9 +97,9 @@ def main():
         fallbacks=[CommandHandler("cancel", cancel)],
     )
 
-    app.add_handler(conv_handler)
+    bot_app.add_handler(conv_handler)
     logging.info("Бот запущен и слушает Telegram...")
-    app.run_polling()
+    bot_app.run_polling()
 
 if __name__ == "__main__":
     main()
