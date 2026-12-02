@@ -114,14 +114,22 @@ def webhook():
     return Response("Method Not Allowed", status=405)
 
 # --- Точка входа ---
-if __name__ == "__main__":
-    # При запуске сообщаем Telegram, куда отправлять сообщения
-    if WEBHOOK_URL:
-        logger.info(f"Устанавливаем Webhook на {WEBHOOK_URL}/webhook")
+import asyncio
+import uvicorn
+from asgiref.wsgi import WsgiToAsgi
+
+# 1. Создаем ASGI-обертку на уровне модуля (Uvicorn будет ее искать)
+asgi_app = WsgiToAsgi(flask_app)
+
+# 2. Устанавливаем Webhook при старте
+if WEBHOOK_URL:
+    logger.info(f"Устанавливаем Webhook на {WEBHOOK_URL}/webhook")
+    try:
+        # Запускаем асинхронную установку вебхука
         asyncio.run(telegram_app.bot.set_webhook(url=f"{WEBHOOK_URL}/webhook"))
-    
-    # Запускаем веб-сервер
-    import uvicorn
-    from asgiref.wsgi import WsgiToAsgi
-    asgi_app = WsgiToAsgi(flask_app)
+    except Exception as e:
+        logger.error(f"Ошибка установки Webhook: {e}")
+
+if __name__ == "__main__":
+    # Этот блок нужен только для локального запуска, Uvicorn на Render его пропустит
     uvicorn.run(asgi_app, host="0.0.0.0", port=int(os.environ.get("PORT", 8080)))
